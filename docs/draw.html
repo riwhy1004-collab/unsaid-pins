@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw a Letter · UNSAID</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="reveal.css">
+<style>
+.env{position:relative;width:min(86vw,420px);aspect-ratio:1.6;margin:26px auto 10px;cursor:pointer;border:0;padding:0;background:#6e0f1c url(back.jpg) center/cover;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden}
+.env{transition:transform .45s,filter .45s}.env.open{transform:scale(.94) rotate(-2deg);filter:brightness(.7)}
+.drawn{font-size:clamp(70px,22vw,120px);font-weight:600;color:var(--gold);line-height:1;margin:14px 0 4px;min-height:1em}
+.again{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:10px 22px;font:inherit;font-size:18px;cursor:pointer}
+</style></head><body><main>
+<p class="kicker">UNSAID · THE BOOK OF UNSENT LETTERS</p>
+<h1>Draw your letter</h1>
+<p class="sub">Think of one person. Ask your question silently. Then tap the envelope.</p>
+<button class="env" id="env" aria-label="Open the envelope"></button>
+<div class="drawn" id="num" aria-live="polite"></div>
+<p id="hint" class="sub">&nbsp;</p>
+<button class="again" id="again" hidden>Draw again</button>
+<section class="cta"><p>Prefer cards? Every letter is also in the printable UNSAID deck.</p>
+<a class="btn" href="https://payhip.com/b/caA2z?utm_source=book&utm_medium=qr&utm_campaign=draw">See the deck</a></section>
+<p class="fine">For reflection and entertainment.</p>
+</main><script>
+const env=document.getElementById('env'),num=document.getElementById('num'),hint=document.getElementById('hint'),again=document.getElementById('again');
+function draw(){const a=new Uint32Array(1);crypto.getRandomValues(a);const n=a[0]%100+1;
+env.classList.add('open');setTimeout(()=>{num.textContent='No. '+n;hint.textContent='Turn to Letter No. '+n+' in your book.';again.hidden=false},450)}
+env.addEventListener('click',()=>{if(!env.classList.contains('open'))draw()});
+again.addEventListener('click',()=>{env.classList.remove('open');num.textContent='';hint.innerHTML='&nbsp;';again.hidden=true});
+</script></body></html>
