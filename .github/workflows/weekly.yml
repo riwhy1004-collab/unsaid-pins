@@ -16,16 +16,16 @@ jobs:
       - name: Schedule next week's pins on Pinterest via Buffer
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
-          PINTEREST_BOARD_ID: ${{ vars.PINTEREST_BOARD_ID }}
+          BUFFER_CHANNEL_ID: 6b0d232d8541f09ecbf24e4e
+          PINTEREST_BOARD_ID: 281545482894343863
           IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/pins
         run: python publish.py --days 8
       - name: Collect metrics and write weekly report
         if: always()
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
-          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+          BUFFER_ORG_ID: 6b0d101b0b67ee108edb1fb6
+          BUFFER_CHANNEL_ID: 6b0d232d8541f09ecbf24e4e
         run: python metrics.py || echo "metrics not available yet"
       - name: Save what was scheduled
         if: always()

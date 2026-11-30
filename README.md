@@ -8,4 +8,4 @@ Weekly Pinterest automation for the UNSAID message oracle deck.
 
 Settings (repo Settings → Secrets and variables → Actions):
 - Secret `BUFFER_API_KEY`
-- Variables `BUFFER_ORG_ID`, `BUFFER_CHANNEL_ID`, `PINTEREST_BOARD_ID`
+- Buffer org, channel and Pinterest board IDs are set in the workflow file (not secret).
