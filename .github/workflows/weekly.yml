@@ -1,0 +1,35 @@
+name: UNSAID weekly pins
+on:
+  schedule:
+    - cron: "0 3 * * 0"   # every Sunday 12:00 KST
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: pins, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Schedule next week's pins on Pinterest via Buffer
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+          PINTEREST_BOARD_ID: ${{ vars.PINTEREST_BOARD_ID }}
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/pins
+        run: python publish.py --days 8
+      - name: Collect metrics and write weekly report
+        if: always()
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+        run: python metrics.py || echo "metrics not available yet"
+      - name: Save what was scheduled
+        if: always()
+        run: |
+          git config user.name "unsaid-bot"; git config user.email "unsaid-bot@users.noreply.github.com"
+          git add -A published.json reports || true
+          git commit -m "weekly pins + report $(date +%F)" && git push || echo "nothing to commit"
