@@ -18,7 +18,7 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: "6b0d232d8541f09ecbf24e4e"
           PINTEREST_BOARD_ID: "281545482894343863"
-          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/pins
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/pins
         run: python publish.py --days 8
       - name: Collect metrics and write weekly report
         if: always()
