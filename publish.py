@@ -6,7 +6,11 @@ Each pin dated D (US Eastern) is scheduled for 20:30 ET on D = 01:30 UTC on D+1 
 Already-scheduled pins are recorded in published.json so a re-run never double-posts.
 
 Env: BUFFER_API_KEY, BUFFER_CHANNEL_ID, PINTEREST_BOARD_ID, IMAGE_BASE_URL
-Usage: python publish.py [--days 8] [--dry-run]
+Entries may carry their own "id" (default: date) and "due" (UTC ISO time) for extra daily slots.
+Buffer's free plan allows only 10 scheduled posts per channel, so the script never goes over
+MAX_SCHEDULED (default 10) and stops quietly when Buffer reports the limit.
+
+Usage: python publish.py [--days 3] [--dry-run]
 """
 import json, os, sys, datetime as dt, urllib.request, urllib.error
 
@@ -37,18 +41,52 @@ def due(date_str):
     return f"{d.isoformat()}T01:30:00.000Z"
 
 
+def key(p):
+    return p.get("id") or p["date"]
+
+
+def due_of(p):
+    return p.get("due") or due(p["date"])
+
+
+COUNT_Q = """
+query Scheduled($org: OrganizationId!, $ch: ChannelId!) {
+  posts(first: 100, input: {organizationId: $org, filter: {status: [scheduled], channelIds: [$ch]}}) {
+    edges { node { id } }
+  }
+}"""
+
+
+def scheduled_count(published, now):
+    """Ask Buffer how many posts are queued; fall back to our own record if the query fails."""
+    org, ch = os.environ.get("BUFFER_ORG_ID"), os.environ.get("BUFFER_CHANNEL_ID")
+    if org and ch and os.environ.get("BUFFER_API_KEY"):
+        res = gql(COUNT_Q, {"org": org, "ch": ch})
+        try:
+            n = len(res["data"]["posts"]["edges"])
+            print(f"Buffer reports {n} scheduled posts")
+            return n
+        except Exception:
+            print("Could not read the Buffer queue, using published.json:", str(res)[:300])
+    return sum(1 for v in published.values() if v.get("dueAt", "") > now.isoformat())
+
+
 def main():
     dry = "--dry-run" in sys.argv
-    days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 8
+    days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 3
     plan = json.load(open(os.path.join(HERE, "pins", "plan.json")))
     pub_path = os.path.join(HERE, "published.json")
     published = json.load(open(pub_path)) if os.path.exists(pub_path) else {}
     now = dt.datetime.now(dt.timezone.utc)
     last = (now + dt.timedelta(days=days)).isoformat()
-    todo = [p for p in plan if p["date"] not in published
-            and dt.datetime.fromisoformat(due(p["date"]).replace("Z", "+00:00")) > now + dt.timedelta(minutes=30)
-            and due(p["date"]) <= last]
-    left = [p for p in plan if p["date"] not in published and due(p["date"]) > now.isoformat()]
+    todo = sorted([p for p in plan if key(p) not in published
+                   and dt.datetime.fromisoformat(due_of(p).replace("Z", "+00:00")) > now + dt.timedelta(minutes=30)
+                   and due_of(p) <= last], key=due_of)
+    left = [p for p in plan if key(p) not in published and due_of(p) > now.isoformat()]
+    room = int(os.environ.get("MAX_SCHEDULED", "10")) - (0 if dry else scheduled_count(published, now))
+    if len(todo) > max(room, 0):
+        print(f"Buffer queue has room for {max(room, 0)}; the rest wait for the next run")
+        todo = todo[:max(room, 0)]
     print(f"{len(todo)} pins to schedule now, {len(left)} unscheduled pins left in stock")
     base = os.environ.get("IMAGE_BASE_URL", "").rstrip("/")
     failed = False
@@ -58,25 +96,29 @@ def main():
             "channelId": os.environ.get("BUFFER_CHANNEL_ID", "DRY"),
             "schedulingType": "automatic",
             "mode": "customScheduled",
-            "dueAt": due(p["date"]),
+            "dueAt": due_of(p),
             "assets": [{"image": {"url": f"{base}/{p['image']}", "metadata": {"altText": p["title"]}}}],
             "metadata": {"pinterest": {"boardServiceId": os.environ.get("PINTEREST_BOARD_ID", "DRY"),
                                        "title": p["title"], "url": p["link"]}},
         }
         if dry:
-            print("DRY", p["date"], p["kind"], inp["dueAt"], inp["assets"][0]["image"]["url"]); continue
+            print("DRY", key(p), p["kind"], inp["dueAt"], inp["assets"][0]["image"]["url"]); continue
         res = gql(MUTATION, {"input": inp})
         out = (res.get("data") or {}).get("createPost") or {}
         if "post" in out:
-            published[p["date"]] = {"post_id": out["post"]["id"], "dueAt": out["post"]["dueAt"], "kind": p["kind"]}
-            print(p["date"], p["kind"], "OK", out["post"]["id"])
+            published[key(p)] = {"post_id": out["post"]["id"], "dueAt": out["post"]["dueAt"], "kind": p["kind"]}
+            print(key(p), p["kind"], "OK", out["post"]["id"])
         else:
+            msg = str(out.get("message") or res.get("errors"))
+            print(key(p), p["kind"], "FAIL", msg)
+            if "limit" in msg.lower():
+                print("Buffer queue limit reached; stopping until the next run")
+                break
             failed = True
-            print(p["date"], p["kind"], "FAIL", out.get("message") or res.get("errors"))
     if not dry:
         json.dump(published, open(pub_path, "w"), indent=2, sort_keys=True)
-    if len(left) - len(todo) < 14:
-        print("::warning::Fewer than 2 weeks of pins left in stock. Ask Claude to generate more.")
+    if len(left) - len(todo) < 42:
+        print("::warning::Fewer than 2 weeks of pins left in stock (3 a day). Ask Claude to generate more.")
     if failed:
         sys.exit(1)
 
