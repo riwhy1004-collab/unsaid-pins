@@ -53,5 +53,15 @@
     "dueAt": "2026-12-08T01:30:00.000Z",
     "kind": "pick_a_pile",
     "post_id": "6b0d2ee639c644af429622d7"
+  },
+  "2026-12-07#b": {
+    "dueAt": "2026-12-07T16:30:00.000Z",
+    "kind": "letter",
+    "post_id": "6b138a89791eaf0af24b8dbb"
+  },
+  "2026-12-07#c": {
+    "dueAt": "2026-12-07T22:30:00.000Z",
+    "kind": "pick_row",
+    "post_id": "6b138a8aeaa13026b637efc1"
   }
 }
