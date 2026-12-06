@@ -63,5 +63,20 @@
     "dueAt": "2026-12-07T22:30:00.000Z",
     "kind": "pick_row",
     "post_id": "6b138a8aeaa13026b637efc1"
+  },
+  "2026-12-08": {
+    "dueAt": "2026-12-09T01:30:00.000Z",
+    "kind": "pick_a_pile",
+    "post_id": "6b14db538f3fff7d72b7421c"
+  },
+  "2026-12-08#b": {
+    "dueAt": "2026-12-08T16:30:00.000Z",
+    "kind": "letter",
+    "post_id": "6b14db521c202fc1dc4eb280"
+  },
+  "2026-12-08#c": {
+    "dueAt": "2026-12-08T22:30:00.000Z",
+    "kind": "pick_row",
+    "post_id": "6b14db521835e1e9e912695d"
   }
 }
