@@ -13,14 +13,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Schedule the next 3 days of pins (3 a day) on Pinterest via Buffer
+      - name: Schedule the next 2 days of pins (5 a day) on Pinterest via Buffer
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: "6b0d232d8541f09ecbf24e4e"
           PINTEREST_BOARD_ID: "281545482894343863"
           BUFFER_ORG_ID: "6b0d101b0b67ee108edb1fb6"
           IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/pins
-        run: python publish.py --days 3
+        run: python publish.py --days 2
       - name: Collect metrics and write weekly report
         if: always()
         env:
