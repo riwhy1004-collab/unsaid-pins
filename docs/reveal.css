@@ -19,3 +19,5 @@ h1{font-style:italic;font-weight:500;font-size:clamp(32px,8vw,46px);line-height:
 .cta{margin:34px 0 12px;padding:22px 18px;border-top:1px solid rgba(218,182,116,.35)}
 .btn{display:inline-block;margin-top:8px;padding:14px 26px;border-radius:999px;background:var(--gold);color:#2a0610;font-weight:600;text-decoration:none;font-size:20px}
 .fine{color:var(--muted);font-size:15px;font-style:italic}
+
+.alt{margin-top:14px;font-size:15px;opacity:.85}.alt a{color:inherit}
