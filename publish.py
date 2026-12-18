@@ -41,6 +41,25 @@ def due(date_str):
     return f"{d.isoformat()}T01:30:00.000Z"
 
 
+# Keyword boards on the UNSAID Pinterest account (created 2026-12-18). Pins go to the board that
+# matches their title's search phrase; anything else stays on the default board (PINTEREST_BOARD_ID).
+BOARDS = [
+    ("281545482894425699", ("breakup", "ex quotes", "heartbreak", "moving on")),          # Breakup & Ex Quotes
+    ("281545482894425697", ("unsent text", "situationship", "mixed feelings", "unspoken")),  # Unsent Text Messages
+    ("281545482894425698", ("love message", "love quotes", "crush", "romantic", "feelings", "missing")),  # Love Quotes for Him
+]
+
+
+def board_for(p):
+    t = p.get("title", "").split(":")[0].lower()
+    if p.get("kind") in ("pick_row", "pick_a_pile", "book"):
+        return None
+    for board, words in BOARDS:
+        if any(w in t for w in words):
+            return board
+    return None
+
+
 def key(p):
     return p.get("id") or p["date"]
 
@@ -102,9 +121,17 @@ def main():
                                        "title": p["title"], "url": p["link"]}},
         }
         if dry:
-            print("DRY", key(p), p["kind"], inp["dueAt"], inp["assets"][0]["image"]["url"]); continue
+            print("DRY", key(p), p["kind"], inp["dueAt"], board_for(p) or "default", p["title"][:40]); continue
+        board = board_for(p)
+        if board:
+            inp["metadata"]["pinterest"]["boardServiceId"] = board
         res = gql(MUTATION, {"input": inp})
         out = (res.get("data") or {}).get("createPost") or {}
+        if board and "post" not in out and "limit" not in str(out.get("message") or res.get("errors")).lower():
+            print(key(p), "keyword board rejected, using the default board:", str(out.get("message") or res.get("errors"))[:200])
+            inp["metadata"]["pinterest"]["boardServiceId"] = os.environ.get("PINTEREST_BOARD_ID", "DRY")
+            res = gql(MUTATION, {"input": inp})
+            out = (res.get("data") or {}).get("createPost") or {}
         if "post" in out:
             published[key(p)] = {"post_id": out["post"]["id"], "dueAt": out["post"]["dueAt"], "kind": p["kind"]}
             print(key(p), p["kind"], "OK", out["post"]["id"])
