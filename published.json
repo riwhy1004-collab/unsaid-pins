@@ -583,5 +583,30 @@
     "dueAt": "2026-12-29T19:30:00.000Z",
     "kind": "pick_a_pile",
     "post_id": "6b31dc3065381f754b833efe"
+  },
+  "2026-12-30": {
+    "dueAt": "2026-12-31T01:30:00.000Z",
+    "kind": "pick_a_pile",
+    "post_id": "6b333d2f4d86a6890eb985cc"
+  },
+  "2026-12-30#b": {
+    "dueAt": "2026-12-30T16:30:00.000Z",
+    "kind": "book",
+    "post_id": "6b333d2e13c76ae0621c97ba"
+  },
+  "2026-12-30#c": {
+    "dueAt": "2026-12-30T22:30:00.000Z",
+    "kind": "pick_a_pile",
+    "post_id": "6b333d2ff01cea63a0d4a334"
+  },
+  "2026-12-30#d": {
+    "dueAt": "2026-12-30T13:30:00.000Z",
+    "kind": "book",
+    "post_id": "6b333d2d7ea0379e2216cd8f"
+  },
+  "2026-12-30#e": {
+    "dueAt": "2026-12-30T19:30:00.000Z",
+    "kind": "pick_a_pile",
+    "post_id": "6b333d2e5a6ad1030a20aee1"
   }
 }
